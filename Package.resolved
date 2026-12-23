@@ -1,13 +1,13 @@
 {
-  "originHash" : "07255f30f04c55290ac7bfdd61ded9449d062be2c276c5cd55f27ad921ab99a1",
+  "originHash" : "369b1641cd127f6583c57a4c8cecb26092c162905c87f2678691d45ba334f570",
   "pins" : [
     {
       "identity" : "aexml",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tadija/AEXML.git",
       "state" : {
-        "revision" : "dd9206de0717d658daec6a064992894fdab8ae17",
-        "version" : "4.7.3"
+        "revision" : "a9d755395a009f27fcb3b78461ecfc444787f019",
+        "version" : "4.8.0"
       }
     },
     {
