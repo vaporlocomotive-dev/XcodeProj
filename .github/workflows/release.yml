@@ -10,15 +10,16 @@ on:
         description: "The version to release"
         type: string
 
-permissions:
-  contents: write
-  pull-requests: read
+permissions: {}
 
 jobs:
   release:
     name: Release
     runs-on: "ubuntu-latest"
     timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
     if: "!startsWith(github.event.head_commit.message, '[Release]')"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
