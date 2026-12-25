@@ -10,23 +10,24 @@ on:
         description: "The version to release"
         type: string
 
-permissions:
-  contents: write
-  pull-requests: read
-  statuses: write
-  packages: write
+permissions: {}
 
 jobs:
   release:
     name: Release
     runs-on: "ubuntu-latest"
     timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
     if: "!startsWith(github.event.head_commit.message, '[Release]')"
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: jdx/mise-action@v4
+          # Required by git-auto-commit-action to push release commits and tags.
+          persist-credentials: true
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           experimental: true
       - name: Check if there are releasable changes
@@ -44,9 +45,9 @@ jobs:
 
           # Compare the outputs and set the result
           if [ "${bumped_output}" = "${changelog_content}" ]; then
-            echo "should-release=false" >> $GITHUB_ENV
+            echo "should-release=false" >> "$GITHUB_ENV"
           else
-            echo "should-release=true" >> $GITHUB_ENV
+            echo "should-release=true" >> "$GITHUB_ENV"
           fi
 
       - name: Get next version
@@ -61,9 +62,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "RELEASE_NOTES<<EOF" >> "$GITHUB_OUTPUT"
+          delimiter="$(openssl rand -hex 16)"
+          echo "RELEASE_NOTES<<${delimiter}" >> "$GITHUB_OUTPUT"
           git cliff 8.22.0.. --bump --unreleased >> "$GITHUB_OUTPUT"
-          echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "${delimiter}" >> "$GITHUB_OUTPUT"
       - name: Update CHANGELOG.md
         if: env.should-release == 'true'
         env:
@@ -71,7 +73,7 @@ jobs:
         run: git cliff 8.22.0.. --bump -o CHANGELOG.md
       - name: Commit changes
         id: auto-commit-action
-        uses: stefanzweifel/git-auto-commit-action@v7
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         if: env.should-release == 'true'
         with:
           commit_options: "--allow-empty"
@@ -79,11 +81,11 @@ jobs:
           skip_dirty_check: true
           commit_message: "[Release] XcodeProj ${{ steps.next-version.outputs.NEXT_VERSION }}"
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         if: env.should-release == 'true'
         with:
           draft: false
-          repository: tuist/XcodeProj
+          repository: ${{ github.repository }}
           name: ${{ steps.next-version.outputs.NEXT_VERSION }}
           tag_name: ${{ steps.next-version.outputs.NEXT_VERSION }}
           body: ${{ steps.release-notes.outputs.RELEASE_NOTES }}
